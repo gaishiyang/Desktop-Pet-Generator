@@ -29,10 +29,37 @@ import os
 import time
 import json
 from PIL import Image, ImageTk, ImageSequence
+import ctypes
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, '{config_name}')
 PAD = 1
+
+user32 = ctypes.windll.user32
+
+
+def _embed_to_desktop(hwnd):
+    \"\"\"将窗口挂到桌面图标层下方，使其在壁纸之上、应用窗口之下\"\"\"
+    progman = user32.FindWindowW('Progman', None)
+    user32.SendMessageTimeoutW(progman, 0x052C, 0, 0, 0, 1000, None)
+    SHELLDLL_DefView = user32.FindWindowExW(progman, 0, 'SHELLDLL_DefView', None)
+    if not SHELLDLL_DefView:
+        worker = None
+        def enum_callback(hwnd_enum, _):
+            nonlocal worker
+            cls = ctypes.create_unicode_buffer(256)
+            user32.GetClassNameW(hwnd_enum, cls, 256)
+            if cls.value == 'WorkerW':
+                sv = user32.FindWindowExW(hwnd_enum, 0, 'SHELLDLL_DefView', None)
+                if sv:
+                    worker = hwnd_enum
+            return True
+        WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+        user32.EnumWindows(WNDENUMPROC(enum_callback), 0)
+        if worker:
+            SHELLDLL_DefView = user32.FindWindowExW(worker, 0, 'SHELLDLL_DefView', None)
+    if SHELLDLL_DefView:
+        user32.SetParent(hwnd, SHELLDLL_DefView)
 
 
 def _rgb_to_hex(r, g, b):
@@ -70,6 +97,8 @@ class PetRunner:
         self._load_icon()
         self._setup_window()
         self._bind_events()
+
+        _embed_to_desktop(self.root.winfo_id())
 
         if len(self.frames) > 1:
             self._animate()
@@ -123,7 +152,6 @@ class PetRunner:
         self.root.after(delay, self._animate)
 
     def on_click(self, event):
-        self.root.lift()
         now = time.time()
         self.drag_x = event.x_root
         self.drag_y = event.y_root
