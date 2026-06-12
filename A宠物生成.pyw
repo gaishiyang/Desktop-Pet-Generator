@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import json
 import os
+import subprocess
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -17,6 +18,7 @@ C_TEXT = '#1A1A2E'
 C_TEXT_SEC = '#6B7280'
 C_BORDER = '#E5E7EB'
 C_ACCENT = '#4F46E5'
+C_GREEN = '#22C55E'
 
 RUNNER_TEMPLATE = '''\
 # 桌面宠物运行器 - {runner_name}
@@ -469,6 +471,38 @@ class PetGenerator:
             entry.delete(0, tk.END)
             entry.insert(0, path)
 
+    def _show_done(self, config_path, runner_path, name):
+        win = tk.Toplevel(self.root)
+        win.title('生成完成')
+        win.geometry('400x200')
+        win.resizable(False, False)
+        win.config(bg=C_CARD)
+        win.transient(self.root)
+        win.grab_set()
+
+        tk.Label(win, text='✅ 生成成功', bg=C_CARD, fg=C_GREEN,
+                 font=('Microsoft YaHei UI', 14, 'bold')).pack(pady=(20, 10))
+
+        def _open_path(path):
+            subprocess.Popen(f'explorer /select,"{path}"', shell=True)
+
+        for label, path in [('配置文件', config_path), ('运行器', runner_path)]:
+            row = tk.Frame(win, bg=C_CARD)
+            row.pack(fill='x', padx=24, pady=2)
+            tk.Label(row, text=f'{label}:', bg=C_CARD, fg=C_TEXT_SEC,
+                     font=('Microsoft YaHei UI', 9)).pack(side='left')
+            link = tk.Label(row, text=os.path.basename(path), bg=C_CARD, fg=C_ACCENT,
+                            font=('Microsoft YaHei UI', 9, 'underline'), cursor='hand2')
+            link.pack(side='left', padx=(4, 0))
+            link.bind('<Button-1>', lambda e, p=path: _open_path(p))
+
+        tk.Label(win, text=f'双击「{name}.pyw」启动宠物', bg=C_CARD, fg=C_TEXT_SEC,
+                 font=('Microsoft YaHei UI', 9)).pack(pady=(10, 0))
+
+        tk.Button(win, text='关闭', bg=C_PRIMARY, fg='#FFFFFF',
+                  font=('Microsoft YaHei UI', 10, 'bold'), relief='flat', bd=0,
+                  padx=24, pady=4, command=win.destroy).pack(pady=(12, 0))
+
     def _generate(self):
         name = self.name_var.get().strip()
         if not name:
@@ -536,11 +570,7 @@ class PetGenerator:
         with open(runner_path, 'w', encoding='utf-8') as f:
             f.write(runner_code)
 
-        messagebox.showinfo('完成',
-            f'已生成:\n\n'
-            f'配置: {config_path}\n'
-            f'运行器: {runner_path}\n\n'
-            f'双击「{name}.pyw」启动宠物')
+        self._show_done(config_path, runner_path, name)
 
 
 if __name__ == '__main__':
