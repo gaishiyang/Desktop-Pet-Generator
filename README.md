@@ -28,7 +28,7 @@
 ### 安装
 
 ```bash
-git clone https://github.com/your-username/desktop-pet-generator.git
+git clone https://github.com/gaishiyang/Desktop-Pet-Generator.git
 cd desktop-pet-generator
 pip install Pillow
 ```
