@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# 生成的运行器和配置（用户本地生成）
+*.json
+宠物运行器.pyw
+CC运行器.pyw
+py运行器.pyw
+搜索.pyw
+远程桌面.pyw
+
+# 资源文件
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.ico
+*.webp
+*.exe
