@@ -42,6 +42,9 @@ def _get_pet_processes():
             # 检查是否运行 .pyw 文件
             if '.pyw' not in cmdline.lower():
                 continue
+            # 排除管理器自身
+            if '桌宠管理' in cmdline:
+                continue
             # 提取文件名
             pyw_path = cmdline.strip('"')
             name = os.path.basename(pyw_path)
